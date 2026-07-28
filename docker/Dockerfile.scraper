@@ -1,0 +1,23 @@
+# Image légère pour lancer scrapers / loaders hors Airflow
+# (docker compose --profile tools run ...)
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential \
+        libxml2-dev \
+        libxslt1-dev \
+        libpq-dev \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Code métier monté aussi en volume ; COPY sert pour un run autonome
+COPY scrapers ./scrapers
+COPY loaders ./loaders
+
+ENV PYTHONUNBUFFERED=1

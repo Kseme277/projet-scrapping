@@ -1,3 +1,12 @@
+"""
+HTTP client partagé.
+
+À comprendre :
+- delay_seconds = politesse (ne pas bombarder les sites)
+- Retry sur 429/5xx = résilience réseau
+- User-Agent clair = bonne pratique
+"""
+
 from __future__ import annotations
 
 import logging
