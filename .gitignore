@@ -6,6 +6,7 @@
 venv/
 env/
 ENV/
+.python-version
 *.pem
 *.key
 credentials.json
@@ -52,6 +53,7 @@ htmlcov/
 data/raw/
 data/interim/
 data/processed/
+data/formatted/
 downloads/
 *.csv
 *.tsv

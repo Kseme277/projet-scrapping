@@ -1,6 +1,8 @@
 # Projet Scrapping — Offres d'emploi Cameroun
 
-Pipeline de données pour collecter, transformer et visualiser les offres d'emploi publiées sur **[minajob.net](https://minajob.net)** et **[Cameroun Desk](https://www.cameroondesks.com/) **, ainsi que les informations des entreprises qui les publient.
+Pipeline de données pour collecter, transformer et visualiser les offres d'emploi publiées sur **[MinaJobs](https://cameroun.minajobs.net)** et **[Cameroon Desk](https://www.cameroondesks.com/)**, ainsi que les informations des entreprises qui les publient.
+
+> Note : le domaine `minajob.net` n’est plus le site d’emploi ; la source réelle est **minajobs.net**.
 
 ## Architecture
 
@@ -17,8 +19,33 @@ Pipeline de données pour collecter, transformer et visualiser les offres d'empl
 
 ## Sources
 
-- **minajob.net** — offres d'emploi et infos entreprises
-- **Cameroun Desk** — offres d'emploi et infos entreprises
+- **MinaJobs** (`cameroun.minajobs.net`) — offres d'emploi et infos entreprises
+- **Cameroon Desk** (`cameroondesks.com`) — offres d'emploi et infos entreprises
+
+## Scrapers (Extract)
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Les deux sources (30 offres/source, 2 pages, détails MinaJobs)
+python -m scrapers --source all --logical-date $(date -I) --out data/raw
+
+# Scrape + mapping vers le DTO de ton API partenaire
+python -m scrapers --source cameroundesk --max-offers 10 --format partner_api
+
+# Reformater un fichier déjà scrapé (sans re-télécharger)
+python -m scrapers.format_cli -i data/raw/source=cameroundesk/dt=2026-07-28/jobs.json -f partner_api
+
+# Une seule source, sans pages détail (plus rapide)
+python -m scrapers --source minajobs --no-with-details --max-offers 20
+python -m scrapers --source cameroundesk --max-offers 20
+```
+
+Sortie brute : `data/raw/source=<source>/dt=<YYYY-MM-DD>/jobs.json`  
+Sortie formatée : `data/formatted/partner_api/source=<source>/dt=<YYYY-MM-DD>/jobs.json`  
+Contrat : [`docs/contrat-donnees.md`](docs/contrat-donnees.md)
 
 ## Données collectées
 
