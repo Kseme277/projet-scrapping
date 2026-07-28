@@ -1654,6 +1654,17 @@ Méthode : **1 concept / jour**, le relier au projet, l’expliquer à voix haut
 | Celery | Exécution distribuée de tasks |
 | Logical date | Jour de données du run |
 | Business key | Identité métier stable |
+| ACID | Garanties transactionnelles |
+| SCD2 | Historisation des dimensions |
+| Parquet | Format colonnaire compressé |
+| CDC | Capture des changements DB |
+| At-least-once | Livraison pouvant dupliquer |
+| Lineage | Traçabilité d’origine des données |
+| IAM | Gestion des droits cloud |
+| dbt | Transformations SQL versionnées |
+| Partition Hive | Dossiers `key=value/` |
+| CAP | Trade-off distributed systems |
+| FinOps | Optimisation des coûts cloud |
 
 ## B. Commandes utiles
 
@@ -1701,7 +1712,7 @@ Un Data Engineer n’est pas quelqu’un qui « fait du Python sur des CSV ».
 C’est quelqu’un qui **industrialise** le chemin de la donnée : contrat, fiabilité, orchestration, observation, évolution.
 
 Ce projet est ton **premier terrain de stage personnel**.  
-Maîtrise-le en profondeur (Parties 11–12), puis monte les niveaux de la Partie 14.
+Maîtrise-le en profondeur (Parties 11–12), consulte la **Partie 15** comme encyclopédie, puis monte les niveaux de la Partie 14.
 
 **Prochaine action concrète :** Lab 1 puis Lab 2.  
 Quand c’est vert, dis-moi où tu en es — on attaquera dbt ou le runbook d’incidents.
