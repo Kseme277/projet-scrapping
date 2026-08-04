@@ -10,7 +10,8 @@ Sources : [MinaJobs](https://cameroun.minajobs.net) · [Cameroon Desk](https://w
 
 → **[`docs/COURS-A-Z.md`](docs/COURS-A-Z.md)** — cours complet style OpenClassrooms  
   (métier DE, concepts, Airflow 3.1.1, dissection du projet, labs, carrière)  
-→ [`docs/contrat-donnees.md`](docs/contrat-donnees.md)
+→ [`docs/contrat-donnees.md`](docs/contrat-donnees.md)  
+→ [`docs/CAHIER-CHARGES-CYBER.md`](docs/CAHIER-CHARGES-CYBER.md) — pour l’équipe cybersécurité (AWS + sécu)
 
 ## Versions
 
