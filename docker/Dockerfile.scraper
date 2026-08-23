@@ -21,3 +21,7 @@ COPY scrapers ./scrapers
 COPY loaders ./loaders
 
 ENV PYTHONUNBUFFERED=1
+
+# Ne pas tourner en root (cahier cyber §5.6 : pas de conteneurs trop privilégiés)
+RUN useradd --create-home --uid 1000 scraper && chown -R scraper:scraper /app
+USER scraper

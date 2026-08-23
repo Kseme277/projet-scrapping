@@ -1,0 +1,63 @@
+name: security-scan
+
+# Cahier des charges cyber (docs/CAHIER-CHARGES-CYBER.md) §6.1 / §8 (bonus) :
+# détection de secrets (gitleaks) + scan de vulnérabilités images (Trivy) en CI gratuite.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks (secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  trivy-fs:
+    name: trivy (filesystem)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: "0" # rapport seul pour l'instant ; passer à "1" pour bloquer la merge
+          format: table
+
+  trivy-images:
+    name: trivy (images Docker)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target:
+          - dockerfile: docker/Dockerfile.scraper
+            tag: projet-scrapping-scraper:ci
+          - dockerfile: docker/Dockerfile.airflow
+            tag: projet-scrapping-airflow:ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -f ${{ matrix.target.dockerfile }} -t ${{ matrix.target.tag }} .
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          image-ref: ${{ matrix.target.tag }}
+          severity: CRITICAL,HIGH
+          exit-code: "0" # rapport seul pour l'instant ; passer à "1" pour bloquer la merge
+          format: table
