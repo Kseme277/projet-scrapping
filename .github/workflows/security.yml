@@ -1,0 +1,64 @@
+name: security-scan
+
+# Cahier des charges cyber (docs/CAHIER-CHARGES-CYBER.md) §6.1 / §8 (bonus) :
+# détection de secrets (gitleaks) + scan de vulnérabilités images (Trivy) en CI gratuite.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks (secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # On utilise directement l'image Docker officielle aquasec/trivy plutôt que
+  # l'action marketplace aquasecurity/trivy-action : cette dernière télécharge
+  # le binaire via un script d'installation tiers (GitHub releases) qui s'est
+  # révélé peu fiable sur les runners GitHub-hosted. L'image Docker évite ce
+  # script d'installation et ne dépend que de Docker Hub.
+  trivy-fs:
+    name: trivy (filesystem)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy filesystem scan
+        run: |
+          docker run --rm -v "$PWD:/repo" aquasec/trivy:latest fs \
+            --severity CRITICAL,HIGH --exit-code 0 --format table /repo
+          # exit-code 0 = rapport seul pour l'instant ; passer à 1 pour bloquer la merge
+
+  trivy-images:
+    name: trivy (images Docker)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target:
+          - dockerfile: docker/Dockerfile.scraper
+            tag: projet-scrapping-scraper:ci
+          - dockerfile: docker/Dockerfile.airflow
+            tag: projet-scrapping-airflow:ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -f ${{ matrix.target.dockerfile }} -t ${{ matrix.target.tag }} .
+      - name: Trivy image scan
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image --severity CRITICAL,HIGH --exit-code 0 \
+            --format table ${{ matrix.target.tag }}
+          # exit-code 0 = rapport seul pour l'instant ; passer à 1 pour bloquer la merge
