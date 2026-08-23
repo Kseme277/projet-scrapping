@@ -26,19 +26,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # On utilise directement l'image Docker officielle aquasec/trivy plutôt que
+  # l'action marketplace aquasecurity/trivy-action : cette dernière télécharge
+  # le binaire via un script d'installation tiers (GitHub releases) qui s'est
+  # révélé peu fiable sur les runners GitHub-hosted. L'image Docker évite ce
+  # script d'installation et ne dépend que de Docker Hub.
   trivy-fs:
     name: trivy (filesystem)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Trivy filesystem scan
-        uses: aquasecurity/trivy-action@v0.33.1
-        with:
-          scan-type: fs
-          scan-ref: .
-          severity: CRITICAL,HIGH
-          exit-code: "0" # rapport seul pour l'instant ; passer à "1" pour bloquer la merge
-          format: table
+        run: |
+          docker run --rm -v "$PWD:/repo" aquasec/trivy:latest fs \
+            --severity CRITICAL,HIGH --exit-code 0 --format table /repo
+          # exit-code 0 = rapport seul pour l'instant ; passer à 1 pour bloquer la merge
 
   trivy-images:
     name: trivy (images Docker)
@@ -55,9 +57,8 @@ jobs:
       - name: Build image
         run: docker build -f ${{ matrix.target.dockerfile }} -t ${{ matrix.target.tag }} .
       - name: Trivy image scan
-        uses: aquasecurity/trivy-action@v0.33.1
-        with:
-          image-ref: ${{ matrix.target.tag }}
-          severity: CRITICAL,HIGH
-          exit-code: "0" # rapport seul pour l'instant ; passer à "1" pour bloquer la merge
-          format: table
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image --severity CRITICAL,HIGH --exit-code 0 \
+            --format table ${{ matrix.target.tag }}
+          # exit-code 0 = rapport seul pour l'instant ; passer à 1 pour bloquer la merge
