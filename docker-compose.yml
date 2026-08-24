@@ -379,6 +379,9 @@ services:
       context: .
       dockerfile: docker/Dockerfile.scraper
     profiles: ["tools"]
+    # Même UID que les conteneurs Airflow : évite les conflits de permissions
+    # sur ./data (bind mount partagé) entre ce conteneur et les tâches Airflow.
+    user: "${AIRFLOW_UID:-50000}:0"
     volumes:
       - ./data:/data
       - ./scrapers:/app/scrapers
@@ -401,6 +404,9 @@ services:
       context: .
       dockerfile: docker/Dockerfile.scraper
     profiles: ["tools"]
+    # Même UID que les conteneurs Airflow : évite les conflits de permissions
+    # sur ./data (bind mount partagé) entre ce conteneur et les tâches Airflow.
+    user: "${AIRFLOW_UID:-50000}:0"
     volumes:
       - ./data:/data
       - ./scrapers:/app/scrapers
